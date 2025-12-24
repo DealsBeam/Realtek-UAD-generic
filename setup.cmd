@@ -93,27 +93,30 @@
 @echo.
 @echo Removing generic Realtek UAD components...
 @echo.
-@call modules\deluadcomponent.cmd hdxrt.inf
-@call modules\deluadcomponent.cmd hdxrtsst.inf
-@call modules\deluadcomponent.cmd hdx_genericext_rtk.inf
-@call modules\deluadcomponent.cmd GenericAudioExtRT.inf
-@call modules\deluadcomponent.cmd realtekservice.inf
-@call modules\deluadcomponent.cmd realtekhsa.inf
-@call modules\deluadcomponent.cmd realtekapo.inf
+@echo hdxrt.inf > assets\components_to_delete.txt
+@echo hdxrtsst.inf >> assets\components_to_delete.txt
+@echo hdx_genericext_rtk.inf >> assets\components_to_delete.txt
+@echo GenericAudioExtRT.inf >> assets\components_to_delete.txt
+@echo realtekservice.inf >> assets\components_to_delete.txt
+@echo realtekhsa.inf >> assets\components_to_delete.txt
+@echo realtekapo.inf >> assets\components_to_delete.txt
 @echo Done.
 @echo.
 
-@IF EXIST oem.ini echo Removing OEM specific Realtek UAD components specified in oem.ini...
+@IF EXIST oem.ini echo Appending OEM specific Realtek UAD components specified in oem.ini...
 @IF EXIST oem.ini echo.
 @setlocal EnableDelayedExpansion
 @IF EXIST oem.ini FOR /F tokens^=^*^ eol^= %%a IN (oem.ini) do @(
 set oemcomponent=%%a
 IF /I NOT !oemcomponent:~-4!==.inf set oemcomponent=!oemcomponent!.inf
-call modules\deluadcomponent.cmd !oemcomponent!
+echo !oemcomponent! >> assets\components_to_delete.txt
 )
 @endlocal
 @IF EXIST oem.ini echo Done.
 @IF EXIST oem.ini echo.
+
+@call modules\batchdeluadcomponent.cmd
+@del assets\components_to_delete.txt
 
 @IF "%SAFEBOOT_OPTION%"=="" (
 @net start Audiosrv
